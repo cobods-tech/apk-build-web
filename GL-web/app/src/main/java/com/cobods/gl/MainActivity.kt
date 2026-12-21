@@ -222,8 +222,9 @@ class MainActivity : Activity() {
             runOnUiThread {
                 val collecting = !prefs.getString("active_legacy_collection_task", "").isNullOrBlank()
                 val url = prefs.getString("active_airport_browser_url", "").orEmpty()
-                val intent = Intent(this@MainActivity, BrowserActivity::class.java)
-                    .putExtra("preserve_session", collecting)
+                // The general Browser tab always opens the new GeckoView browser shell.
+                // Airport collection/login WebView flows remain isolated in their dedicated paths.
+                val intent = Intent(this@MainActivity, UnifiedBrowserActivity::class.java)
                 if (collecting && url.startsWith("https://")) intent.putExtra("url", url)
                 startActivity(intent)
             }
