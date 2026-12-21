@@ -319,28 +319,89 @@ class UnifiedBrowserActivity : Activity() {
     }
 
     private fun showTabPicker() {
-        val items = tabs.mapIndexed { index, tab -> "${if (index == activeTab) "● " else ""}${tab.label}" }.toTypedArray()
-        AlertDialog.Builder(this).setTitle("标签页").setItems(items) { _, which ->
-            activeTab = which
-            restoreActiveTab()
-        }.setPositiveButton("新建标签页") { _, _ -> addTab() }.show()
+        val dialog = Dialog(this)
+        val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(14), dp(16), dp(12)); background = rounded(Color.WHITE, 24) }
+        val title = TextView(this).apply { text = "标签页 · " + tabs.size; textSize = 17f; setTextColor(Color.DKGRAY); gravity = Gravity.CENTER_VERTICAL }
+        panel.addView(title, LinearLayout.LayoutParams(-1, dp(42)))
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(this); scroll.addView(list); panel.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        tabs.forEachIndexed { index, tab ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), dp(5), dp(4), dp(5)); background = rounded(if (index == activeTab) 0xFFF0F1F3.toInt() else Color.WHITE, 12) }
+            val favicon = TextView(this).apply { text = (android.net.Uri.parse(tab.url).host?.firstOrNull()?.toString() ?: "G").uppercase(); gravity = Gravity.CENTER; setTextColor(Color.DKGRAY); background = rounded(0xFFE7E9EC.toInt(), 9) }
+            row.addView(favicon, LinearLayout.LayoutParams(dp(36), dp(36)))
+            val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, dp(4), 0) }
+            info.addView(TextView(this).apply { text = tab.label; textSize = 13f; setTextColor(Color.DKGRAY) })
+            info.addView(TextView(this).apply { text = tab.url.ifBlank { "新标签页" }; textSize = 10f; setTextColor(0xFF888E96.toInt()); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+            row.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
+            row.setOnClickListener { activeTab = index; restoreActiveTab(); dialog.dismiss() }
+            row.addView(TextView(this).apply { text = "×"; textSize = 24f; gravity = Gravity.CENTER; setTextColor(0xFF888E96.toInt()); setOnClickListener { closeTabAt(index); dialog.dismiss() } }, LinearLayout.LayoutParams(dp(38), dp(42)))
+            list.addView(row, LinearLayout.LayoutParams(-1, dp(56)).apply { bottomMargin = dp(4) })
+        }
+        val add = TextView(this).apply { text = "+"; textSize = 28f; gravity = Gravity.CENTER; setTextColor(Color.DKGRAY); setOnClickListener { dialog.dismiss(); addTab() } }
+        list.addView(add, LinearLayout.LayoutParams(-1, dp(48)))
+        val quickScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        val quick = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        tabs.forEachIndexed { index, tab ->
+            quick.addView(TextView(this).apply { text = (if (index == activeTab) "● " else "") + tab.label + "  ×"; textSize = 11f; gravity = Gravity.CENTER; setTextColor(Color.DKGRAY); setPadding(dp(12), 0, dp(12), 0); background = rounded(0xFFF1F2F4.toInt(), 16); setOnClickListener { activeTab = index; restoreActiveTab(); dialog.dismiss() } }, LinearLayout.LayoutParams(-2, dp(34)).apply { rightMargin = dp(6) })
+        }
+        quick.addView(TextView(this).apply { text = "+"; textSize = 22f; gravity = Gravity.CENTER; setTextColor(Color.DKGRAY); setOnClickListener { dialog.dismiss(); addTab() } }, LinearLayout.LayoutParams(dp(36), dp(34)))
+        quickScroll.addView(quick); panel.addView(quickScroll, LinearLayout.LayoutParams(-1, dp(42)))
+        dialog.setContentView(panel); dialog.show(); dialog.window?.setBackgroundDrawableResource(android.R.color.transparent); dialog.window?.setLayout(-1, (resources.displayMetrics.heightPixels * 0.82f).toInt()); dialog.window?.setGravity(Gravity.BOTTOM)
     }
 
+    private fun closeTabAt(index: Int) {
+        if (index !in tabs.indices) return
+        if (tabs.size == 1) { tabs[0] = BrowserTab(); activeTab = 0; showHome(); return }
+        tabs.removeAt(index); if (activeTab >= tabs.size) activeTab = tabs.lastIndex else if (index < activeTab) activeTab--; restoreActiveTab()
+    }
     private fun showBrowserMenu(anchor: View) {
-        val options = arrayOf("后退", "前进", "刷新", "扫码", "新建标签页", "销毁浏览器", "重置浏览器")
-        AlertDialog.Builder(this).setItems(options) { _, which ->
-            when (which) {
-                0 -> goBack()
-                1 -> goForward()
-                2 -> reload()
-                3 -> launchScanner()
-                4 -> addTab()
-                5 -> confirmDestroy()
-                6 -> confirmReset()
+        val options = arrayOf("书签", "历史", "下载", "隐身", "清除数据", "分享", "添加书签", "电脑模式", "工具箱", "设置", "页内查找", "保存", "离线页面", "翻译", "源码", "全屏", "有图模式", "资源嗅探", "浏览器标识", "网络日志")
+        val symbols = arrayOf("☆", "◷", "↓", "◉", "⌫", "↗", "+", "▣", "⌘", "⚙", "⌕", "▤", "▱", "文", "</>", "⛶", "▧", "♫", "◎", "⌁")
+        var page = 0; var startX = 0f
+        val dialog = Dialog(this)
+        val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(14), dp(14), dp(10)); background = rounded(Color.WHITE, 24) }
+        val grid = GridLayout(this).apply { columnCount = 5; rowCount = 2 }
+        val dots = TextView(this).apply { text = "●   ○"; gravity = Gravity.CENTER; setTextColor(0xFF858B94.toInt()) }
+        panel.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f)); panel.addView(dots, LinearLayout.LayoutParams(-1, dp(32)))
+        fun drawPage() {
+            grid.removeAllViews()
+            for (i in 0 until 10) {
+                val n = page * 10 + i
+                val cell = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setOnClickListener { runMenuAction(n); dialog.dismiss() } }
+                cell.addView(TextView(this).apply { text = symbols[n]; textSize = 23f; gravity = Gravity.CENTER; setTextColor(Color.rgb(55,60,67)) }, LinearLayout.LayoutParams(-1, dp(42)))
+                cell.addView(TextView(this).apply { text = options[n]; textSize = 10f; gravity = Gravity.CENTER; setTextColor(Color.rgb(70,75,82)); maxLines = 1 }, LinearLayout.LayoutParams(-1, dp(24)))
+                grid.addView(cell, GridLayout.LayoutParams().apply { width = 0; height = dp(82); columnSpec = GridLayout.spec(i % 5, 1f); rowSpec = GridLayout.spec(i / 5) })
             }
-        }.show()
+            dots.text = if (page == 0) "●   ○" else "○   ●"
+        }
+        grid.setOnTouchListener { _, event -> if (event.action == MotionEvent.ACTION_DOWN) { startX = event.x; true } else if (event.action == MotionEvent.ACTION_UP) { val delta = event.x - startX; if (kotlin.math.abs(delta) > dp(45)) { page = if (delta < 0) 1 else 0; drawPage() }; true } else true }
+        val bottom = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
+        bottom.addView(TextView(this).apply { text = "⏻"; textSize = 21f; gravity = Gravity.CENTER; setTextColor(Color.DKGRAY); setOnClickListener { finishAffinity() } }, LinearLayout.LayoutParams(dp(40), dp(38)))
+        bottom.addView(TextView(this).apply { text = "⌄"; textSize = 25f; gravity = Gravity.CENTER; setTextColor(Color.DKGRAY); setOnClickListener { dialog.dismiss() } }, LinearLayout.LayoutParams(dp(40), dp(38)))
+        panel.addView(bottom, LinearLayout.LayoutParams(-1, dp(38)))
+        drawPage(); dialog.setContentView(panel); dialog.show(); dialog.window?.setBackgroundDrawableResource(android.R.color.transparent); dialog.window?.setLayout(-1, (resources.displayMetrics.heightPixels * 0.46f).toInt()); dialog.window?.setGravity(Gravity.BOTTOM)
     }
 
+    private fun runMenuAction(index: Int) {
+        when (index) {
+            4 -> confirmReset()
+            5 -> { val url = tabs[activeTab].url; if (url.isNotBlank()) startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, url) }, "分享网页")) else toast("当前没有网页") }
+            8 -> launchScanner()
+            13 -> { val url = tabs[activeTab].url; if (url.isNotBlank()) navigate("https://translate.google.com/translate?sl=auto&tl=zh-CN&u=" + android.net.Uri.encode(url)) else toast("当前没有网页") }
+            14 -> { val url = tabs[activeTab].url; if (url.isNotBlank()) { addTab(); navigate("view-source:" + url) } else toast("当前没有网页") }
+            15 -> toggleFullscreen()
+            else -> toast(optionsMessage(index))
+        }
+    }
+
+    private fun optionsMessage(index: Int): String = when (index) { 0 -> "书签功能待接入"; 1 -> "历史记录待接入"; 2 -> "下载管理待接入"; 3 -> "隐身模式待接入"; 6 -> "添加书签待接入"; 7 -> "电脑模式待接入"; 9 -> "设置待接入"; 10 -> "页内查找待接入"; 11 -> "网页快照待接入"; 12 -> "离线页面待接入"; 16 -> "有图模式待接入"; 17 -> "资源嗅探待接入"; 18 -> "浏览器标识待接入"; else -> "网络日志待接入" }
+
+    private fun toggleFullscreen() {
+        @Suppress("DEPRECATION")
+        val current = window.decorView.systemUiVisibility
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = if (current and View.SYSTEM_UI_FLAG_FULLSCREEN != 0) View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION else View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+    }
     private fun goBack() { try { session.goBack() } catch (_: Exception) { toast("没有可返回的页面") } }
     private fun goForward() { try { session.goForward() } catch (_: Exception) { toast("没有可前进的页面") } }
     private fun reload() { try { session.reload() } catch (_: Exception) { } }
