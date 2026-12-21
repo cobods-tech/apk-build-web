@@ -263,7 +263,7 @@ class BrowserActivity : Activity() {
     }
 
     private fun launchScanner() {
-        try { IntentIntegrator(this).setDesiredBarcodeFormats(IntentIntegrator.QR_CODE).setPrompt("扫描登录二维码").setBeepEnabled(false).setOrientationLocked(false).initiateScan() }
+        try { IntentIntegrator(this).setDesiredBarcodeFormats(IntentIntegrator.QR_CODE).setPrompt("扫描登录二维码").setBeepEnabled(false).setOrientationLocked(true).initiateScan() }
         catch (_: Exception) { toast("扫码启动失败") }
     }
 
