@@ -624,7 +624,7 @@ class MainActivity : Activity() {
         }
         @JavascriptInterface fun scanQr() {
             runOnUiThread {
-                try { IntentIntegrator(this@MainActivity).setDesiredBarcodeFormats(IntentIntegrator.QR_CODE).setPrompt("扫描电视或设备上的登录二维码").setBeepEnabled(false).setOrientationLocked(false).initiateScan() }
+                try { IntentIntegrator(this@MainActivity).setDesiredBarcodeFormats(IntentIntegrator.QR_CODE).setPrompt("扫描电视或设备上的登录二维码").setBeepEnabled(false).setOrientationLocked(true).initiateScan() }
                 catch (_: Exception) { showNotice("扫码暂不可用", "请检查相机权限后重试") }
             }
         }
