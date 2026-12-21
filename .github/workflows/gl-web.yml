@@ -1,3 +1,4 @@
+# Rebuild after pinning Kotlin stdlib to the project compiler version.
 name: GL-web 4.9.4 APK
 on:
   push:
