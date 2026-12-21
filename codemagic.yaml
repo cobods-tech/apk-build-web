@@ -1,0 +1,77 @@
+workflows:
+  gl-web-android:
+    name: GL-web Android APK (4.9.8)
+    max_build_duration: 90
+    instance_type: mac_mini_m2
+
+    environment:
+      groups:
+        - gl_signing
+      vars:
+        GRADLE_VERSION: "8.9"
+
+    cache:
+      cache_paths:
+        - $HOME/.gradle/caches
+        - $HOME/.gradle/manual
+        - $HOME/.gradle/wrapper/dists
+
+    scripts:
+      - name: Verify build environment
+        script: |
+          set -euo pipefail
+          java -version
+          test -n "${ANDROID_SDK_ROOT:-}" || test -n "${ANDROID_HOME:-}"
+          echo "Android SDK: ${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          test -n "${GL_KEYSTORE_BASE64:-}"
+          test -n "${GL_KEYSTORE_PASSWORD:-}"
+          test -n "${GL_KEY_ALIAS:-}"
+          test -n "${GL_KEY_PASSWORD:-}"
+
+      - name: Prepare stable GL signing key
+        script: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          mkdir -p "$CM_BUILD_DIR/GL-web/.signing"
+          printf '%s' "$GL_KEYSTORE_BASE64" | base64 --decode > "$CM_BUILD_DIR/GL-web/.signing/gl-web-release.jks"
+          test -s "$CM_BUILD_DIR/GL-web/.signing/gl-web-release.jks"
+          keytool -list -keystore "$CM_BUILD_DIR/GL-web/.signing/gl-web-release.jks" -storepass "$GL_KEYSTORE_PASSWORD" -alias "$GL_KEY_ALIAS" >/dev/null
+          {
+            echo "GL_KEYSTORE_PATH=$CM_BUILD_DIR/GL-web/.signing/gl-web-release.jks"
+            echo "GL_KEYSTORE_PASSWORD=$GL_KEYSTORE_PASSWORD"
+            echo "GL_KEY_ALIAS=$GL_KEY_ALIAS"
+            echo "GL_KEY_PASSWORD=$GL_KEY_PASSWORD"
+          } >> "$CM_ENV"
+          echo "sdk.dir=$SDK_ROOT" > "$CM_BUILD_DIR/GL-web/local.properties"
+
+      - name: Install or reuse Gradle 8.9
+        script: |
+          set -euo pipefail
+          DIST_DIR="$HOME/.gradle/manual"
+          GRADLE_HOME="$DIST_DIR/gradle-$GRADLE_VERSION"
+          mkdir -p "$DIST_DIR"
+          if [ ! -x "$GRADLE_HOME/bin/gradle" ]; then
+            ZIP="$DIST_DIR/gradle-$GRADLE_VERSION-bin.zip"
+            curl --fail --location --retry 3 "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" --output "$ZIP"
+            unzip -q -o "$ZIP" -d "$DIST_DIR"
+          fi
+          "$GRADLE_HOME/bin/gradle" --version
+
+      - name: Build signed GL-web APK
+        script: |
+          set -euo pipefail
+          "$HOME/.gradle/manual/gradle-$GRADLE_VERSION/bin/gradle" \
+            -p "$CM_BUILD_DIR/GL-web" \
+            :app:assembleDebug \
+            --build-cache --parallel --max-workers=4
+          APK="$CM_BUILD_DIR/GL-web/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          cp "$APK" "$CM_BUILD_DIR/GL-web-4.9.8-coexist.apk"
+          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --print-certs "$CM_BUILD_DIR/GL-web-4.9.8-coexist.apk"
+          shasum -a 256 "$CM_BUILD_DIR/GL-web-4.9.8-coexist.apk"
+
+    artifacts:
+      - GL-web-4.9.8-coexist.apk
+      - GL-web/app/build/outputs/**/*.apk
