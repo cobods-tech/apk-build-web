@@ -2,6 +2,16 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "androidx.core" &&
+            (requested.name == "core" || requested.name == "core-ktx")) {
+            useVersion("1.15.0")
+            because("Keep AndroidX Core compatible with compileSdk 35 and AGP 8.7.3")
+        }
+    }
+}
+
 android {
     namespace = "com.cobods.gl"
     compileSdk = 35
