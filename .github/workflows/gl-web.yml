@@ -38,14 +38,16 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${GL_KEYSTORE_BASE64:-}" ]; then
-            echo "::warning::Stable signing secrets are not configured; this build will use the temporary GitHub Actions debug certificate."
-            exit 0
+            echo "::error::GL_KEYSTORE_BASE64 is missing. Configure all four GL-web repository secrets before building."
+            exit 1
           fi
           test -n "$GL_KEYSTORE_PASSWORD"
           test -n "$GL_KEY_ALIAS"
           test -n "$GL_KEY_PASSWORD"
           mkdir -p "$RUNNER_TEMP/gl-signing"
           echo "$GL_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/gl-signing/gl-web-release.jks"
+          test -s "$RUNNER_TEMP/gl-signing/gl-web-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/gl-signing/gl-web-release.jks" -storepass "$GL_KEYSTORE_PASSWORD" -alias "$GL_KEY_ALIAS" >/dev/null
           echo "GL_KEYSTORE_PATH=$RUNNER_TEMP/gl-signing/gl-web-release.jks" >> "$GITHUB_ENV"
           echo "GL_KEYSTORE_PASSWORD=$GL_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "GL_KEY_ALIAS=$GL_KEY_ALIAS" >> "$GITHUB_ENV"
