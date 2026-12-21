@@ -214,13 +214,13 @@ class UnifiedBrowserActivity : Activity() {
         val scan = ToolbarIcon("scan")
         scan.setOnClickListener { launchScanner() }
         addressGroup.addView(scan, LinearLayout.LayoutParams(dp(26), dp(34)))
-        bottom.addView(addressGroup, LinearLayout.LayoutParams(0, dp(36), 0.48f))
+        bottom.addView(addressGroup, LinearLayout.LayoutParams(0, dp(36), 0.44f))
         val home = ToolbarIcon("home")
         home.setOnClickListener { showHome() }
-        bottom.addView(home, LinearLayout.LayoutParams(0, dp(36), 0.16f))
+        bottom.addView(home, LinearLayout.LayoutParams(0, dp(36), 0.186f))
         tabCount = ToolbarIcon("tabs")
         tabCount.setOnClickListener { showTabPicker() }
-        bottom.addView(tabCount, LinearLayout.LayoutParams(0, dp(30), 0.16f))
+        bottom.addView(tabCount, LinearLayout.LayoutParams(0, dp(30), 0.186f))
         val menu = ToolbarIcon("menu")
         menu.setOnClickListener { showBrowserMenu(menu) }
         bottom.addView(menu, LinearLayout.LayoutParams(0, dp(36), 0.16f))
