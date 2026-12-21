@@ -96,7 +96,7 @@ class UnifiedBrowserActivity : Activity() {
         }
 
     /** Minimal rounded-line toolbar glyphs; avoids platform-dependent text symbols. */
-    private inner class ToolbarIcon(private val glyph: String) : View(this) {
+    private inner class ToolbarIcon(private val glyph: String) : View(this@UnifiedBrowserActivity) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = iconColor
             style = Paint.Style.STROKE
@@ -392,7 +392,7 @@ class UnifiedBrowserActivity : Activity() {
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
                 val maxSide = maxOf(bounds.outWidth, bounds.outHeight)
-                val sample = if (maxSide > 2048) (maxSide / 2048).coerceAtLeast(1) else 1
+                val sample = if (maxSide > 2048) kotlin.math.ceil(maxSide / 2048.0).toInt().coerceAtLeast(1) else 1
                 BitmapFactory.decodeStream(stream, null, BitmapFactory.Options().apply { inSampleSize = sample })
             } ?: throw IllegalStateException("无法读取图片")
             val pixels = IntArray(bitmap.width * bitmap.height)
