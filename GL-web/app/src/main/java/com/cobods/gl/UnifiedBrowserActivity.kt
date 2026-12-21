@@ -24,6 +24,7 @@ import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.GridLayout
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -102,7 +103,7 @@ class UnifiedBrowserActivity : Activity() {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = iconColor
             style = Paint.Style.STROKE
-            strokeWidth = dp(1.8).toFloat()
+            strokeWidth = dp(2).toFloat()
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
         }
@@ -217,7 +218,7 @@ class UnifiedBrowserActivity : Activity() {
 
         setContentView(root)
         address.setOnEditorActionListener { _, _, _ -> submitAddress(); true }
-        searchIcon.setOnClickListener { submitAddress() }
+        shield.setOnClickListener { submitAddress() }
         updateTabChrome()
     }
 
