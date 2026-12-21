@@ -10,8 +10,8 @@ android {
         applicationId = "com.cobods.glweb"
         minSdk = 23
         targetSdk = 35
-        versionCode = 10420
-        versionName = "4.9.2"
+        versionCode = 10430
+        versionName = "4.9.3"
     }
     val stableStorePath = System.getenv("GL_KEYSTORE_PATH")
     val stableStorePassword = System.getenv("GL_KEYSTORE_PASSWORD")
@@ -54,5 +54,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
-    implementation("org.mozilla.geckoview:geckoview:162.0.20261214154921")
+    implementation("org.mozilla.geckoview:geckoview:146.0.20251217121356")
 }
