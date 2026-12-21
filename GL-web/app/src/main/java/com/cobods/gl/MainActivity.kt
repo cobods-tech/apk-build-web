@@ -114,6 +114,8 @@ class MainActivity : Activity() {
         ))
         setContentView(root)
         web.loadUrl("file:///android_asset/index.html")
+        glAutoUpdater = GlAutoUpdater(this)
+        glAutoUpdater.start()
         // Cancel the retired API collector and hourly scheduler left by older GL builds.
         WorkManager.getInstance(this).cancelUniqueWork("gl_airport_hourly")
         WorkManager.getInstance(this).cancelUniqueWork("gl_airport_manual")
@@ -218,6 +220,7 @@ class MainActivity : Activity() {
     }
 
     inner class Bridge {
+        @JavascriptInterface fun checkForUpdates() { runOnUiThread { if (::glAutoUpdater.isInitialized) glAutoUpdater.checkForUpdates(true) } }
         @JavascriptInterface fun openBrowserHome() {
             runOnUiThread {
                 val collecting = !prefs.getString("active_legacy_collection_task", "").isNullOrBlank()
@@ -642,6 +645,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (::glAutoUpdater.isInitialized) glAutoUpdater.stop()
         collectionCoordinator?.cancel()
         collectionCoordinator = null
         super.onDestroy()
@@ -689,6 +693,13 @@ class MainActivity : Activity() {
             val value = result.contents
             web.evaluateJavascript("window.onQrScanned && window.onQrScanned(" + org.json.JSONObject.quote(value) + ")", null)
         } else super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    private lateinit var glAutoUpdater: GlAutoUpdater
+
+    override fun onResume() {
+        super.onResume()
+        if (::glAutoUpdater.isInitialized) glAutoUpdater.installPending()
     }
 
     private var lastBackPressedAt = 0L
