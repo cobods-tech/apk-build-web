@@ -376,7 +376,7 @@ class MainActivity : Activity() {
                 try {
                     val uri = android.net.Uri.parse(url)
                     if (uri.scheme == "https" || uri.scheme == "http") {
-                        startActivity(Intent(this@MainActivity, BrowserActivity::class.java).putExtra("url", url))
+                        startActivity(Intent(this@MainActivity, UnifiedBrowserActivity::class.java).putExtra("url", url))
                     }
                 } catch (_: Exception) {}
             }
