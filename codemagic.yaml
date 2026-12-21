@@ -21,8 +21,9 @@ workflows:
         script: |
           set -euo pipefail
           java -version
-          test -n "${ANDROID_SDK_ROOT:-}" || test -n "${ANDROID_HOME:-}"
-          echo "Android SDK: ${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test -n "$SDK_ROOT"
+          echo "Android SDK: $SDK_ROOT"
           test -n "${GL_KEYSTORE_BASE64:-}"
           test -n "${GL_KEYSTORE_PASSWORD:-}"
           test -n "${GL_KEY_ALIAS:-}"
@@ -31,9 +32,9 @@ workflows:
       - name: Prepare stable GL signing key
         script: |
           set -euo pipefail
-          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
           mkdir -p "$CM_BUILD_DIR/GL-web/.signing"
-          printf '%s' "$GL_KEYSTORE_BASE64" | base64 --decode > "$CM_BUILD_DIR/GL-web/.signing/gl-web-release.jks"
+          python3 -c 'import base64,os; open(os.environ["CM_BUILD_DIR"] + "/GL-web/.signing/gl-web-release.jks","wb").write(base64.b64decode(os.environ["GL_KEYSTORE_BASE64"]))'
           test -s "$CM_BUILD_DIR/GL-web/.signing/gl-web-release.jks"
           keytool -list -keystore "$CM_BUILD_DIR/GL-web/.signing/gl-web-release.jks" -storepass "$GL_KEYSTORE_PASSWORD" -alias "$GL_KEY_ALIAS" >/dev/null
           {
@@ -67,7 +68,7 @@ workflows:
           APK="$CM_BUILD_DIR/GL-web/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           cp "$APK" "$CM_BUILD_DIR/GL-web-4.9.8-coexist.apk"
-          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          APKSIGNER="$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}/build-tools" -type f -name apksigner -print -quit)"
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --print-certs "$CM_BUILD_DIR/GL-web-4.9.8-coexist.apk"
           shasum -a 256 "$CM_BUILD_DIR/GL-web-4.9.8-coexist.apk"
