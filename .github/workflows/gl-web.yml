@@ -30,7 +30,6 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Prepare stable signing key when configured
-        if: ${{ secrets.GL_KEYSTORE_BASE64 != '' }}
         env:
           GL_KEYSTORE_BASE64: ${{ secrets.GL_KEYSTORE_BASE64 }}
           GL_KEYSTORE_PASSWORD: ${{ secrets.GL_KEYSTORE_PASSWORD }}
@@ -38,6 +37,10 @@ jobs:
           GL_KEY_PASSWORD: ${{ secrets.GL_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          if [ -z "${GL_KEYSTORE_BASE64:-}" ]; then
+            echo "::warning::Stable signing secrets are not configured; this build will use the temporary GitHub Actions debug certificate."
+            exit 0
+          fi
           test -n "$GL_KEYSTORE_PASSWORD"
           test -n "$GL_KEY_ALIAS"
           test -n "$GL_KEY_PASSWORD"
