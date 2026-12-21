@@ -47,12 +47,17 @@ class GlAutoUpdater(private val activity: Activity) {
         if (!receiverRegistered) {
             val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
             if (Build.VERSION.SDK_INT >= 33) activity.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
-            else @Suppress("DEPRECATION") activity.registerReceiver(receiver, filter)
+            else registerLegacyReceiver(filter)
             receiverRegistered = true
         }
         installPending()
         val last = prefs.getLong("last_check", 0L)
         if (System.currentTimeMillis() - last > 6L * 60L * 60L * 1000L) checkForUpdates(false)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun registerLegacyReceiver(filter: IntentFilter) {
+        activity.registerReceiver(receiver, filter)
     }
 
     fun checkForUpdates(manual: Boolean) {
