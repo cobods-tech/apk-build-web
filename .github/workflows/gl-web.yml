@@ -1,4 +1,4 @@
-name: GL-web 4.9 Android APK
+name: GL-web 4.9.1 APK
 on:
   push:
     branches: [main]
@@ -7,7 +7,7 @@ on:
       - '.github/workflows/gl-web.yml'
   workflow_dispatch:
 concurrency:
-  group: gl-web-4.9-${{ github.ref }}
+  group: gl-web-4.9.1-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout GL-web 4.9
+      - name: Checkout GL-web 4.9.1
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
@@ -29,6 +29,24 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Prepare stable signing key when configured
+        if: ${{ secrets.GL_KEYSTORE_BASE64 != '' }}
+        env:
+          GL_KEYSTORE_BASE64: ${{ secrets.GL_KEYSTORE_BASE64 }}
+          GL_KEYSTORE_PASSWORD: ${{ secrets.GL_KEYSTORE_PASSWORD }}
+          GL_KEY_ALIAS: ${{ secrets.GL_KEY_ALIAS }}
+          GL_KEY_PASSWORD: ${{ secrets.GL_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$GL_KEYSTORE_PASSWORD"
+          test -n "$GL_KEY_ALIAS"
+          test -n "$GL_KEY_PASSWORD"
+          mkdir -p "$RUNNER_TEMP/gl-signing"
+          echo "$GL_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/gl-signing/gl-web-release.jks"
+          echo "GL_KEYSTORE_PATH=$RUNNER_TEMP/gl-signing/gl-web-release.jks" >> "$GITHUB_ENV"
+          echo "GL_KEYSTORE_PASSWORD=$GL_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "GL_KEY_ALIAS=$GL_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "GL_KEY_PASSWORD=$GL_KEY_PASSWORD" >> "$GITHUB_ENV"
       - name: Validate browser collector JavaScript
         run: |
           node --check GL-web/app/src/main/assets/airport-login.js
@@ -43,7 +61,7 @@ jobs:
           Path("/tmp/gl-index.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/gl-index.js
-      - name: Build GL debug APK
+      - name: Build GL-web APK
         shell: bash
         run: |
           set +e
@@ -61,17 +79,17 @@ jobs:
           exit "$result"
       - name: Rename and verify APK
         run: |
-          cp GL-web/app/build/outputs/apk/debug/app-debug.apk GL-web-4.9-debug.apk
-          test -s GL-web-4.9-debug.apk
-          ls -lh GL-web-4.9-debug.apk
-          sha256sum GL-web-4.9-debug.apk
+          cp GL-web/app/build/outputs/apk/debug/app-debug.apk GL-web-4.9.1-coexist.apk
+          test -s GL-web-4.9.1-coexist.apk
+          ls -lh GL-web-4.9.1-coexist.apk
+          sha256sum GL-web-4.9.1-coexist.apk
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -n "$APKSIGNER"
-          "$APKSIGNER" verify --print-certs GL-web-4.9-debug.apk
-      - name: Upload GL collector APK artifact
+          "$APKSIGNER" verify --print-certs GL-web-4.9.1-coexist.apk
+      - name: Upload GL-web APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GL-web-4.9-debug
-          path: GL-web-4.9-debug.apk
+          name: GL-web-4.9.1-coexist
+          path: GL-web-4.9.1-coexist.apk
           if-no-files-found: error
           retention-days: 30
