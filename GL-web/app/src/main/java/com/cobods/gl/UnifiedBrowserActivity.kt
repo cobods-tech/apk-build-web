@@ -150,17 +150,17 @@ class UnifiedBrowserActivity : Activity() {
         val scan = label("▣", 22f)
         scan.setOnClickListener { launchScanner() }
         addressGroup.addView(scan, LinearLayout.LayoutParams(dp(38), dp(46)))
-        bottom.addView(addressGroup, LinearLayout.LayoutParams(0, dp(50), 1f))
+        bottom.addView(addressGroup, LinearLayout.LayoutParams(0, dp(50), 0.60f))
         val home = label("⌂", 32f)
         home.setOnClickListener { showHome() }
-        bottom.addView(home, LinearLayout.LayoutParams(dp(58), dp(50)))
+        bottom.addView(home, LinearLayout.LayoutParams(0, dp(50), 0.14f))
         tabCount = label("1", 17f)
         tabCount.background = rounded(0x332FFFFFFF.toInt(), 7)
         tabCount.setOnClickListener { showTabPicker() }
-        bottom.addView(tabCount, LinearLayout.LayoutParams(dp(48), dp(34)))
+        bottom.addView(tabCount, LinearLayout.LayoutParams(0, dp(34), 0.12f))
         val menu = label("☰", 27f)
         menu.setOnClickListener { showBrowserMenu(menu) }
-        bottom.addView(menu, LinearLayout.LayoutParams(dp(54), dp(50)))
+        bottom.addView(menu, LinearLayout.LayoutParams(0, dp(50), 0.14f))
         root.addView(bottom, LinearLayout.LayoutParams(-1, dp(66)))
 
         setContentView(root)
@@ -302,7 +302,7 @@ class UnifiedBrowserActivity : Activity() {
     private fun launchScanner() {
         try {
             IntentIntegrator(this).setDesiredBarcodeFormats(IntentIntegrator.QR_CODE)
-                .setPrompt("扫描二维码").setBeepEnabled(false).setOrientationLocked(false).initiateScan()
+                .setPrompt("扫描二维码").setBeepEnabled(false).setOrientationLocked(true).initiateScan()
         } catch (_: Exception) { toast("扫码启动失败") }
     }
 
