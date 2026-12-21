@@ -167,7 +167,7 @@ class UnifiedBrowserActivity : Activity() {
             setPadding(dp(12), dp(5), dp(12), dp(5))
             setBackgroundColor(blue)
         }
-        tabTitle = label("◎   主页", 13f)
+        tabTitle = label("主页", 13f)
         tabTitle.gravity = Gravity.CENTER_VERTICAL
         tabBar.addView(tabTitle, LinearLayout.LayoutParams(0, dp(42), 1f))
         val closeTab = icon("close", 22) { closeCurrentTab() }
@@ -331,7 +331,7 @@ class UnifiedBrowserActivity : Activity() {
 
     private fun updateTabChrome() {
         if (!::tabTitle.isInitialized || !::tabCount.isInitialized) return
-        tabTitle.text = "◎   " + tabs[activeTab].label
+        tabTitle.text = tabs[activeTab].label
     }
 
     private fun showTabPicker() {
