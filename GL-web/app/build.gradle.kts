@@ -27,6 +27,7 @@ android {
         targetSdk = 35
         versionCode = 10440
         versionName = "4.9.4"
+        ndk { abiFilters += listOf("arm64-v8a") }
     }
     val stableStorePath = System.getenv("GL_KEYSTORE_PATH")
     val stableStorePassword = System.getenv("GL_KEYSTORE_PASSWORD")
