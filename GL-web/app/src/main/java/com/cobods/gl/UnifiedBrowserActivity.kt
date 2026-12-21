@@ -125,17 +125,17 @@ class UnifiedBrowserActivity : Activity() {
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(7), dp(12), dp(8))
+            setPadding(dp(10), dp(4), dp(10), dp(4))
             setBackgroundColor(blue)
         }
         val addressGroup = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), 0, dp(7), 0)
+            setPadding(dp(8), 0, dp(5), 0)
             background = rounded(0xFF2873B9.toInt(), 28)
         }
         val searchIcon = label("⌕", 29f)
-        addressGroup.addView(searchIcon, LinearLayout.LayoutParams(dp(34), dp(46)))
+        addressGroup.addView(searchIcon, LinearLayout.LayoutParams(dp(30), dp(38)))
         address = EditText(this).apply {
             hint = "搜索或输入网址"
             textSize = 12f
@@ -146,22 +146,22 @@ class UnifiedBrowserActivity : Activity() {
             background = null
             imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_GO
         }
-        addressGroup.addView(address, LinearLayout.LayoutParams(0, dp(46), 1f))
+        addressGroup.addView(address, LinearLayout.LayoutParams(0, dp(38), 1f))
         val scan = label("▣", 22f)
         scan.setOnClickListener { launchScanner() }
-        addressGroup.addView(scan, LinearLayout.LayoutParams(dp(38), dp(46)))
-        bottom.addView(addressGroup, LinearLayout.LayoutParams(0, dp(50), 0.60f))
+        addressGroup.addView(scan, LinearLayout.LayoutParams(dp(32), dp(38)))
+        bottom.addView(addressGroup, LinearLayout.LayoutParams(0, dp(42), 0.62f))
         val home = label("⌂", 32f)
         home.setOnClickListener { showHome() }
-        bottom.addView(home, LinearLayout.LayoutParams(0, dp(50), 0.14f))
+        bottom.addView(home, LinearLayout.LayoutParams(0, dp(42), 0.13f))
         tabCount = label("1", 17f)
         tabCount.background = rounded(0x332FFFFFFF.toInt(), 7)
         tabCount.setOnClickListener { showTabPicker() }
-        bottom.addView(tabCount, LinearLayout.LayoutParams(0, dp(34), 0.12f))
+        bottom.addView(tabCount, LinearLayout.LayoutParams(0, dp(30), 0.12f))
         val menu = label("☰", 27f)
         menu.setOnClickListener { showBrowserMenu(menu) }
         bottom.addView(menu, LinearLayout.LayoutParams(0, dp(50), 0.14f))
-        root.addView(bottom, LinearLayout.LayoutParams(-1, dp(66)))
+        root.addView(bottom, LinearLayout.LayoutParams(-1, dp(50)))
 
         setContentView(root)
         address.setOnEditorActionListener { _, _, _ -> submitAddress(); true }
