@@ -14,7 +14,6 @@ object GeckoBrowserCore {
     fun runtime(context: Context): GeckoRuntime {
         return runtime ?: GeckoRuntime.create(context.applicationContext).also {
             runtime = it
-            it.warmUp()
         }
     }
 
