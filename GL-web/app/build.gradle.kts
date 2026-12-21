@@ -18,10 +18,10 @@ android {
     buildFeatures { buildConfig = true }
     defaultConfig {
         applicationId = "com.cobods.glweb"
-        minSdk = 23
+        minSdk = 26
         targetSdk = 35
-        versionCode = 10430
-        versionName = "4.9.3"
+        versionCode = 10440
+        versionName = "4.9.4"
     }
     val stableStorePath = System.getenv("GL_KEYSTORE_PATH")
     val stableStorePassword = System.getenv("GL_KEYSTORE_PASSWORD")
