@@ -57,7 +57,7 @@ class UnifiedBrowserActivity : Activity() {
         address = EditText(this).apply {
             hint = "输入网址或搜索"
             textSize = 13f
-            singleLine = true
+            setSingleLine(true)
             setTextColor(Color.WHITE)
             setHintTextColor(0xFF9AA0A6.toInt())
             setPadding(dp(10), 0, dp(10), 0)
@@ -110,11 +110,8 @@ class UnifiedBrowserActivity : Activity() {
     private fun attachBrowser() {
         session = GeckoBrowserCore.acquireSession(this)
         browserView.setSession(session)
-        session.contentDelegate = object : GeckoSession.ContentDelegate {
-            override fun onTitleChange(session: GeckoSession, title: String) {
-                runOnUiThread { status.text = title.take(80).ifBlank { "网页已加载" } }
-            }
-        }
+        // GeckoView 146 keeps the default content delegate; avoid overriding
+        // callbacks that are not exposed by this pinned API surface.
     }
 
     private fun normalizeInput(raw: String): String? {
