@@ -86,15 +86,15 @@ jobs:
         run: |
           cp GL-web/app/build/outputs/apk/debug/app-debug.apk GL-web-4.9.3-coexist.apk
           test -s GL-web-4.9.3-coexist.apk
-          ls -lh GL-web-4.9.1-coexist.apk
-          sha256sum GL-web-4.9.1-coexist.apk
+          ls -lh GL-web-4.9.3-coexist.apk
+          sha256sum GL-web-4.9.3-coexist.apk
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -n "$APKSIGNER"
-          "$APKSIGNER" verify --print-certs GL-web-4.9.1-coexist.apk
+          "$APKSIGNER" verify --print-certs GL-web-4.9.3-coexist.apk
       - name: Upload GL-web APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GL-web-4.9.1-coexist
-          path: GL-web-4.9.1-coexist.apk
+          name: GL-web-4.9.3-coexist
+          path: GL-web-4.9.3-coexist.apk
           if-no-files-found: error
           retention-days: 30
