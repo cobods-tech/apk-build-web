@@ -45,7 +45,7 @@ class UnifiedBrowserActivity : Activity() {
     private lateinit var homePanel: ScrollView
     private lateinit var contentFrame: FrameLayout
     private lateinit var tabTitle: TextView
-    private lateinit var tabCount: TextView
+    private lateinit var tabCount: View
     private val tabs = mutableListOf(BrowserTab())
     private var activeTab = 0
     private val blue = Color.rgb(43, 121, 199)
@@ -332,7 +332,6 @@ class UnifiedBrowserActivity : Activity() {
     private fun updateTabChrome() {
         if (!::tabTitle.isInitialized || !::tabCount.isInitialized) return
         tabTitle.text = "◎   " + tabs[activeTab].label
-        tabCount.text = tabs.size.toString()
     }
 
     private fun showTabPicker() {
