@@ -1,5 +1,5 @@
 # Rebuild after pinning Kotlin stdlib to the project compiler version.
-name: GL-web 4.9.7 APK
+name: GL-web 4.9.8 APK
 on:
   push:
     branches: [main, feature/geckoview-unified-browser]
@@ -11,13 +11,13 @@ concurrency:
   group: gl-web-4.9.7-${{ github.ref }}
   cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout GL-web 4.9.7
+      - name: Checkout GL-web 4.9.8
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
@@ -85,7 +85,7 @@ jobs:
           exit "$result"
       - name: Rename and verify APK
         run: |
-          cp GL-web/app/build/outputs/apk/debug/app-debug.apk GL-web-4.9.7-coexist.apk
+          cp GL-web/app/build/outputs/apk/debug/app-debug.apk GL-web-4.9.8-coexist.apk
           test -s GL-web-4.9.7-coexist.apk
           ls -lh GL-web-4.9.7-coexist.apk
           sha256sum GL-web-4.9.7-coexist.apk
@@ -99,3 +99,13 @@ jobs:
           path: GL-web-4.9.7-coexist.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish latest APK for in-app updater
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: GL-web latest
+          prerelease: true
+          make_latest: false
+          files: GL-web-4.9.8-coexist.apk
+          body: Automated latest build for GL-web. The APK filename contains the app version.
