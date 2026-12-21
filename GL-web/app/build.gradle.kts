@@ -9,6 +9,11 @@ configurations.configureEach {
             useVersion("1.15.0")
             because("Keep AndroidX Core compatible with compileSdk 35 and AGP 8.7.3")
         }
+        if (requested.group == "org.jetbrains.kotlin" &&
+            requested.name.startsWith("kotlin-stdlib")) {
+            useVersion("2.0.21")
+            because("Keep Kotlin standard library metadata compatible with the project's Kotlin 2.0.21 compiler")
+        }
     }
 }
 
