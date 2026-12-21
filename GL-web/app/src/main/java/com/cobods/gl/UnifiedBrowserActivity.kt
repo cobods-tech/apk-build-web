@@ -107,7 +107,7 @@ class UnifiedBrowserActivity : Activity() {
         val closeTab = label("×", 31f)
         closeTab.setOnClickListener { closeCurrentTab() }
         tabBar.addView(closeTab, LinearLayout.LayoutParams(dp(48), dp(42)))
-        val divider = View(this).apply { setBackgroundColor(0x557FFFFFFF) }
+        val divider = View(this).apply { setBackgroundColor(0x557FFFFFFF.toInt()) }
         tabBar.addView(divider, LinearLayout.LayoutParams(dp(1), dp(34)))
         val addTab = label("+", 34f)
         addTab.setOnClickListener { addTab() }
@@ -155,7 +155,7 @@ class UnifiedBrowserActivity : Activity() {
         home.setOnClickListener { showHome() }
         bottom.addView(home, LinearLayout.LayoutParams(dp(58), dp(50)))
         tabCount = label("1", 17f)
-        tabCount.background = rounded(0x332FFFFFFF, 7)
+        tabCount.background = rounded(0x332FFFFFFF.toInt(), 7)
         tabCount.setOnClickListener { showTabPicker() }
         bottom.addView(tabCount, LinearLayout.LayoutParams(dp(48), dp(34)))
         val menu = label("☰", 27f)
@@ -202,7 +202,7 @@ class UnifiedBrowserActivity : Activity() {
             }
             grid.addView(cell, lp)
         }
-        scroll.addView(grid, ScrollView.LayoutParams(-1, -2))
+        scroll.addView(grid, android.view.ViewGroup.LayoutParams(-1, -2))
         return scroll
     }
 
