@@ -118,8 +118,45 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .market-chart [data-index]{cursor:pointer;pointer-events:all;touch-action:manipulation}
 .stats-panel{touch-action:pan-y}
 @media(max-width:420px){.sub-target-list{grid-template-columns:1fr}.stats-sheet{width:100%;max-height:86vh;max-height:86dvh}.airport-actions-four .airport-pill{font-size:13px!important}}
-.airport-collect-track{height:4px;width:100%;overflow:hidden;border-radius:999px;background:#e9edf2;margin:-1px 0 8px;position:relative}.airport-collect-track i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#f2a23a 0%,#ef4444 52%,#8b5cf6 100%);transition:width .28s ease,background .28s ease}.airport-collect-track.complete i{background:#aeb7c4}.airport-collect-track.failed i{background:#d94b4b}</style></head><body><div class="app"><header class="top"><div class="toprow"><div><div class="brand">GL-web <span style="font-size:12px;color:#6287bd">综合管理</span></div><div class="greet">让设备、流量与账号管理更简单</div></div><div class="version">WEB · 4.9</div></div><div class="summary" hidden></div></header><main class="content">
-<section class="page active" id="airport"><div id="airportList"></div></section>
+.airport-collect-track{height:4px;width:100%;overflow:hidden;border-radius:999px;background:#e9edf2;margin:-1px 0 8px;position:relative}.airport-collect-track i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#f2a23a 0%,#ef4444 52%,#8b5cf6 100%);transition:width .28s ease,background .28s ease}.airport-collect-track.complete i{background:#aeb7c4}.airport-collect-track.failed i{background:#d94b4b}
+/* Airport dashboard layout: paired info columns, thick in-bar usage label, 3x2 actions + full-height side refresh */
+.airport-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 2px 14px}
+.airport-page-head h2{margin:0;font-size:23px;font-weight:850;color:var(--text)}
+.airport-page-tools{display:flex;gap:9px}
+.airport-head-btn{min-width:76px;padding:10px 17px!important;border-radius:999px!important;font-size:14px!important;font-weight:800!important}
+.airport-head-btn.primary{background:#246ff0!important;color:#fff!important}
+.airport-card{padding:15px 14px!important;border-radius:23px!important;margin-bottom:13px!important}
+.airport-info-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;margin-bottom:12px;min-width:0}
+.airport-info-left{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.airport-name{font-size:19px;font-weight:900;line-height:1.2;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.airport-subname{font-size:12px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:16px}
+.airport-info-right{min-width:0;display:grid;gap:5px}
+.airport-time-row{display:grid;grid-template-columns:15px auto minmax(0,1fr);align-items:center;gap:4px;font-size:10px;line-height:1.3;color:var(--muted);white-space:nowrap}
+.airport-time-row b{font-size:10px;font-weight:650;color:var(--text);overflow:hidden;text-overflow:ellipsis;text-align:left}
+.airport-time-row .time-icon{font-size:14px;color:#438cf5;line-height:1}
+.airport-time-row .time-icon.expiry{color:#24c978}
+.airport-progress{height:34px!important;width:100%;margin:0 0 12px!important;border-radius:999px!important;background:#344154!important;position:relative;overflow:hidden;isolation:isolate}
+.airport-progress-used{height:100%;border-radius:999px!important;background:linear-gradient(90deg,#08c94c,#22e65d)!important;position:absolute;left:0;top:0;z-index:0}
+.airport-progress-used:after{display:none!important}
+.airport-progress-label{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;color:#fff;font-size:11px;font-weight:800;line-height:1;white-space:nowrap;text-shadow:0 1px 2px #0008;pointer-events:none}
+.airport-progress-label span{font-weight:900}
+.airport-card-actions{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:9px;align-items:stretch}
+.airport-card-actions .airport-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,40px);gap:7px!important;margin:0!important;min-width:0}
+.airport-card-actions .airport-pill{width:100%;min-width:0;min-height:40px!important;height:40px;padding:5px 2px!important;border-radius:999px!important;font-size:12px!important;font-weight:750!important;white-space:nowrap;background:var(--surface-2)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+.airport-one-refresh{grid-column:2;grid-row:1;align-self:stretch;width:54px!important;min-width:54px!important;height:87px!important;min-height:87px!important;padding:0!important;border:0!important;border-radius:23px!important;background:#1675f8!important;color:#fff!important;display:flex!important;align-items:center;justify-content:center;font-size:0!important}
+.airport-one-refresh span{font-size:39px;line-height:1;font-weight:400;color:#fff}
+.airport-manager-list{max-height:48vh;overflow:auto}
+.airport-manage-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.airport-manage-name{display:flex;flex-direction:column;min-width:0;gap:3px}
+.airport-manage-name b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.airport-manage-name small{font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.airport-manage-actions{display:flex;gap:4px;flex-shrink:0}
+.airport-manage-actions .btn{padding:6px 8px!important;font-size:11px!important}
+.airport-manage-actions .danger{color:#d9535f!important}
+.airport-manager-add{width:100%;margin-top:12px;background:#246ff0!important;color:white!important}
+@media(max-width:380px){.airport-card{padding:12px 10px!important}.airport-info-head{gap:5px}.airport-name{font-size:17px}.airport-time-row{font-size:9px;gap:3px;grid-template-columns:13px auto minmax(0,1fr)}.airport-time-row b{font-size:9px}.airport-card-actions{grid-template-columns:minmax(0,1fr) 48px;gap:6px}.airport-one-refresh{width:48px!important;min-width:48px!important}.airport-progress-label{font-size:10px}.airport-card-actions .airport-actions{grid-template-rows:repeat(2,38px)}.airport-card-actions .airport-pill{height:38px!important;min-height:38px!important}}
+</style></head><body><div class="app"><header class="top"><div class="toprow"><div><div class="brand">GL-web <span style="font-size:12px;color:#6287bd">综合管理</span></div><div class="greet">让设备、流量与账号管理更简单</div></div><div class="version">WEB · 4.9</div></div><div class="summary" hidden></div></header><main class="content">
+<section class="page active" id="airport"><div class="airport-page-head"><h2>机场</h2><div class="airport-page-tools"><button class="btn airport-head-btn" onclick="openAirportManager()">编辑</button><button class="btn airport-head-btn primary" onclick="runAirportCheck()">一键更新</button></div></div><div id="airportList"></div></section>
 <section class="page" id="accounts"><div class="head"><div><h2>账户中心</h2><div class="sub">流媒体账号与奈飞车位统一管理</div></div></div><div class="account-channels"><button class="channel-btn active" id="channelAccounts" onclick="switchAccountChannel('accounts')">账号</button><button class="channel-btn" id="channelNetflix" onclick="switchAccountChannel('netflix')">奈飞</button></div><div id="accountChannel"><div class="head"><div><h3>服务账号</h3><div class="sub">Netflix / YouTube / HBO / Disney+ / Amazon</div></div><button class="btn" onclick="openStreamAccount()">＋ 添加账号</button></div><div class="rule">账号和密码使用 Android Keystore + AES-GCM 加密保存在本机；登录时打开共享内置浏览器，点击“填入账号”后请核对并自行提交。浏览器销毁只清理网页会话，不删除账号资料。</div><div id="accountList"></div></div><div id="netflixChannel" style="display:none"><div class="head"><div><h3>奈飞车位</h3><div class="sub">按最近使用频率分类，支持手动调整</div></div><button class="btn" onclick="openSeat()">＋ 添加车位</button></div><div id="seatList"></div><div class="rule">绿色＝从未使用或很久未使用（价值最高）；橙色＝每天使用；蓝色＝隔几天使用。</div></div></section>
 <section class="page" id="messages"><div class="head"><h2>消息中心</h2><button class="btn ghost" onclick="refreshMessages()">刷新</button></div><div class="message-cards"><button class="message-card" onclick="showMessageCategory('operation')"><span class="message-icon">↗</span><b>操作日志</b><strong id="operationCount">0 条</strong></button><button class="message-card" onclick="showMessageCategory('system')"><span class="message-icon">!</span><b>系统提示</b><strong id="systemCount">0 条</strong></button><button class="message-card" onclick="showMessageCategory('scrape')"><span class="message-icon">⌁</span><b>抓取日志</b><strong id="scrapeCount">0 条</strong></button></div><div id="messageDetail" style="display:none"><div class="cardtop"><h3 id="messageTitle">日志</h3><div class="tags"><button class="btn ghost" onclick="copyMessageLogs()">复制日志</button><button class="btn ghost" onclick="hideMessageDetail()">返回</button></div></div><div id="messageList"></div></div></section><section class="page" id="scanpage"><div class="head"><div><h2>扫码登录</h2><div class="sub">电视、Apple TV 等设备登录</div></div></div><div class="scanbox"><div class="scanicon">▦</div><h3>扫描设备上的二维码</h3><p>在电视或 Apple TV 上打开流媒体应用，进入登录页面显示二维码，然后使用 GL 扫描。</p><button class="btn" onclick="scan()">打开相机扫码</button></div><h3 style="font-size:14px;margin:20px 2px 12px">支持的服务</h3><div class="platforms" id="platforms"></div><div class="rule" style="margin-top:14px">扫码后识别二维码内容。若包含网页登录地址，可在浏览器打开；应用专用动态码需按平台官方流程授权。</div><div id="scanResult"></div></section>
 <section class="page" id="notes"><div class="head"><div><h2>便签</h2><div class="sub">GL 内置轻量记录</div></div><button class="btn" onclick="saveNote()">保存</button></div><input id="noteTitle" placeholder="标题" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px"><textarea id="noteBody" class="note" placeholder="记录一点事情……"></textarea><div id="noteList" style="margin-top:15px"></div></section>
@@ -165,7 +202,7 @@ function openAirport(a){
  '<div class="hint">账号密码由 Android Keystore 加密保存在本机。手动设置的总流量作为套餐总额显示；机场采集数据仍会更新已用与剩余流量。</div>';
  modal(a?'编辑机场':'新增机场',f,function(){
  var o={id:a?a.id:uid(),name:el('fName').value.trim()||'机场账号',remark:el('fRemark').value.trim(),loginUrl:el('fLoginUrl').value.trim(),loginUser:el('fLoginUser').value.trim(),loginPassword:el('fLoginPass').value,totalGb:Math.max(0,Number(el('fTotal').value)||0),total:Math.max(0,Number(el('fTotal').value)||0),enabled:el('fEnabled').value==='true'};
- if(a)airports=airports.map(function(x){return x.id===a.id?o:x});else airports.push(o);persist();renderAirports()
+ if(a)airports=airports.map(function(x){return x.id===a.id?o:x});else airports.push(o);persist();renderAirports();if(airportManagerOpen){openAirportManager()}
  })
 }
 function moveAirport(id,delta){var i=airports.findIndex(function(x){return String(x.id)===String(id)}),j=i+delta;if(i<0||j<0||j>=airports.length)return;var item=airports.splice(i,1)[0];airports.splice(j,0,item);persist();renderAirports()}
@@ -284,31 +321,32 @@ function refreshAirportStats(){if(window.GLNative){try{airportStats=JSON.parse(G
 function fmtTime(v){return v?new Date(v).toLocaleString():'尚未采集'}
 function renderAirports(){
  document.querySelectorAll('body > .airport-more-menu').forEach(function(m){m.remove()});
- el('airportList').innerHTML=airports.length?airports.map(function(a,index){
+ el('airportList').innerHTML=airports.length?airports.map(function(a){
   var s=airportStats[a.id]||{},total=Math.max(0,Number(a.totalGb!=null&&a.totalGb>0?a.totalGb:(s.totalGb!=null?s.totalGb:a.total||1000)));
   var remaining=Math.max(0,Number(s.remainingGb!=null?s.remainingGb:Math.max(0,total-Number(s.lastUsedGb||0))));
-  var used=Math.max(0,total-remaining),pct=total>0?Math.min(100,Math.round(used/total*100)):0;
-  var expires=esc(s.expiresText||a.expiresText||'—'),remark=String(a.remark||a.memo||a.note||a.name||'机场').trim();
-  var updated=s.lastCheck?fmtTime(s.lastCheck):'尚未更新',id=esc(a.id);
-  var collect=collectionStates[a.id]||{},collectPct=Math.max(0,Math.min(100,Number(collect.progress||0)));
+  var used=Math.max(0,total-remaining),pct=total>0?Math.min(100,used/total*100):0;
+  var updated=s.lastCheck?fmtTime(s.lastCheck):'尚未更新';
+  var expires=String(s.expiresText||a.expiresText||'—');
+  var primary=String(a.name||a.remark||'机场').trim(),secondary=String(a.remark||a.memo||a.note||'').trim();
+  if(secondary===primary)secondary='';
+  var id=esc(a.id),collect=collectionStates[a.id]||{},collectPct=Math.max(0,Math.min(100,Number(collect.progress||0)));
   return '<div class="card airport-card" data-airport-id="'+id+'">'+
-   '<div style="text-align:center;font-size:17px;font-weight:900;margin:0 0 12px">'+esc(remark)+'</div>'+
-   '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:7px"><b>剩余 '+remaining.toFixed(2)+' GB</b><b>已用 '+used.toFixed(2)+' GB</b></div>'+
-   '<div class="airport-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><div class="airport-progress-used" style="width:'+pct+'%"></div></div>'+
-   '<div class="airport-quota-meta" style="display:flex;justify-content:space-between;gap:8px"><span>到期 '+expires+'</span><span>总额 '+total.toFixed(2)+' GB</span></div>'+
-   '<div class="airport-actions" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+
+   '<div class="airport-info-head"><div class="airport-info-left"><div class="airport-name">'+esc(primary)+'</div><div class="airport-subname">'+(secondary?esc(secondary):'&nbsp;')+'</div></div>'+
+   '<div class="airport-info-right"><div class="airport-time-row"><span class="time-icon">◷</span><span>更新：</span><b>'+esc(updated)+'</b></div><div class="airport-time-row"><span class="time-icon expiry">▦</span><span>到期：</span><b>'+esc(expires)+'</b></div></div></div>'+
+   '<div class="airport-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><div class="airport-progress-used" style="width:'+pct+'%"></div><div class="airport-progress-label">'+used.toFixed(2)+' GB / '+total.toFixed(2)+' GB <span>('+pct.toFixed(2)+'%)</span></div></div>'+
+   '<div class="airport-card-actions"><div class="airport-actions">'+
     '<button class="btn airport-pill" onclick="loginAirport(\''+id+'\')">账户</button>'+
     '<button class="btn airport-pill" onclick="openAirportPassword(\''+id+'\')">密码</button>'+
     '<button class="btn airport-pill" onclick="showMessageCategory(\'scrape\')">日志</button>'+
     '<button class="btn airport-pill" onclick="showExpense(\''+id+'\')">金额</button>'+
     '<button class="btn airport-pill" onclick="showStats(\''+id+'\')">统计</button>'+
     '<button class="btn airport-pill" onclick="testAirport(\''+id+'\')">更新</button></div>'+
-   '<button class="btn airport-pill" style="width:100%;margin-top:7px;background:#3978ee" onclick="testAirport(\''+id+'\')">一键更新</button>'+
-   '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="statusline">更新：'+esc(updated)+'</span><span><button class="btn ghost" onclick="moveAirport(\''+id+'\',-1)" '+(index===0?'disabled':'')+'>↑</button> <button class="btn ghost" onclick="moveAirport(\''+id+'\',1)" '+(index===airports.length-1?'disabled':'')+'>↓</button> <button class="btn ghost" onclick="editAirport(\''+id+'\')">编辑</button></span></div>'+
+    '<button class="btn airport-one-refresh" aria-label="一键更新" title="一键更新" onclick="testAirport(\''+id+'\')"><span>⟳</span></button></div>'+
    (collectPct>0&&collectPct<100?'<div class="airport-collect-track"><i style="width:'+collectPct+'%"></i></div>':'')+
   '</div>';
- }).join(''):'<div class="empty">还没有机场。点击右下角悬浮按钮添加。</div>';
+ }).join(''):'<div class="empty">还没有机场。点击右上角「编辑」添加机场。</div>';
 }
+
 function openAirportPassword(id){var a=airports.find(function(x){return String(x.id)===String(id)});if(!a)return;modal('机场账户密码','<div class="field"><label>账户</label><input readonly value="'+esc(a.loginUser||'')+'"></div><div class="field"><label>密码</label><input readonly value="'+esc(a.loginPassword||'')+'"></div>',function(){});
 }
 function formatCountdown(ms){var sec=Math.ceil(ms/1000),m=Math.floor(sec/60),ss=sec%60;return String(m)+'.'+String(ss).padStart(2,'0')}
@@ -412,6 +450,18 @@ function showExpense(i){glOperationAdd(glAccountName(i),'正在打开订单金�
 }
 window.handleAndroidBack=function(){var a=el('statsModal'),b=el('modal');if(a&&a.classList.contains('show')){closeStats();return true}if(b&&b.classList.contains('show')){closeModal();return true}var p=document.querySelector('.page.active');if(p&&p.id!=='airport'){go('airport');return true}return false};
 function installOutsideClose(){document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m){m.classList.remove('show','anchor-pop');airportMoreAnchor=null;if(el('floatMenu'))el('floatMenu').classList.remove('show')}})});document.addEventListener('click',function(e){var menu=el('floatMenu'),orb=el('floatOrb');if(menu&&menu.classList.contains('show')&&!menu.contains(e.target)&&!(orb&&orb.contains(e.target)))menu.classList.remove('show')})}function closeAirportMoreMenus(){document.querySelectorAll('.airport-more-menu').forEach(function(menu){menu.hidden=true});document.querySelectorAll('.airport-actions button[aria-controls]').forEach(function(button){button.setAttribute('aria-expanded','false')})}document.addEventListener('pointerdown',function(e){var t=e.target;if(t&&t.closest&&t.closest('.airport-more-menu,.airport-actions button[aria-controls]'))return;closeAirportMoreMenus()},true);document.addEventListener('touchstart',function(e){var t=e.target;if(t&&t.closest&&t.closest('.airport-more-menu,.airport-actions button[aria-controls]'))return;closeAirportMoreMenus()},{capture:true,passive:true});document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('.airport-more-menu,.airport-actions button[aria-controls]'))return;closeAirportMoreMenus()});
+var airportManagerOpen=false;
+function openAirportManager(){
+ airportManagerOpen=true;
+ var rows=airports.map(function(a,i){return '<div class="airport-manage-row"><div class="airport-manage-name"><b>'+esc(a.name||a.remark||'机场')+'</b><small>'+esc(a.remark||a.loginUrl||'')+'</small></div><div class="airport-manage-actions"><button class="btn ghost" '+(i===0?'disabled':'')+' onclick="managerMoveAirport(\''+esc(a.id)+'\',-1)">↑</button><button class="btn ghost" '+(i===airports.length-1?'disabled':'')+' onclick="managerMoveAirport(\''+esc(a.id)+'\',1)">↓</button><button class="btn ghost" onclick="managerEditAirport(\''+esc(a.id)+'\')">编辑</button><button class="btn ghost danger" onclick="managerDeleteAirport(\''+esc(a.id)+'\')">删除</button></div></div>'}).join('');
+ var html='<div class="airport-manager-list">'+(rows||'<div class="empty">暂无机场，点击下方新增。</div>')+'</div><button type="button" class="btn airport-manager-add" onclick="managerAddAirport()">＋ 新增机场</button><div class="hint">在这里统一管理机场资料和卡片顺序。上下箭头调整卡片显示顺序。</div>';
+ modal('机场管理',html,function(){airportManagerOpen=false;return true});
+ el('modalSave').textContent='完成';
+}
+function managerMoveAirport(id,delta){moveAirport(id,delta);openAirportManager()}
+function managerEditAirport(id){var a=airports.find(function(x){return String(x.id)===String(id)});if(!a)return;closeModal();openAirport(a)}
+function managerAddAirport(){closeModal();openAirport(null)}
+function managerDeleteAirport(id){var a=airports.find(function(x){return String(x.id)===String(id)});if(!a||!confirm('确定删除机场「'+(a.name||'')+'」及其本地统计记录吗？'))return;airports=airports.filter(function(x){return String(x.id)!==String(id)});delete airportStats[id];persist();renderAirports();openAirportManager()}
 function editAirport(i){openAirport(airports.find(function(a){return a.id===i}))}function delAirport(i){if(confirm('删除这个机场账号？')){airports=airports.filter(function(a){return a.id!==i});persist();renderAirports()}}
 function testAirport(i){var id=String(i),a=airports.find(function(x){return String(x.id)===id});if(!a){el('monitorHint').textContent='未找到对应机场账号，采集未启动';return}recordGlEvent('operation','手动触发机场采集',a.name||id);startAirportCollection(id)}
 function openSeat(a){recordGlEvent('operation',a?'编辑奈飞车位':'新增奈飞车位',a&&a.name||'');a=a||null;var f='<div class="field"><label>账号 / 车位名称</label><input id="sName" value="'+esc(a&&a.name)+'"></div><div class="field"><label>最近使用频率</label><select id="sType"><option value="green" '+(a&&a.type==='green'?'selected':'')+'>很久未使用 / 从未使用（绿色）</option><option value="orangeSeat" '+(a&&a.type==='orangeSeat'?'selected':'')+'>每天使用（橙色）</option><option value="blueSeat" '+(a&&a.type==='blueSeat'?'selected':'')+'>隔几天使用（蓝色）</option></select></div><div class="field"><label>最近观看记录</label><input id="sLast" value="'+esc(a&&a.last)+'" placeholder="例如：2026-12-10"></div><div class="field"><label>备注</label><input id="sMemo" value="'+esc(a&&a.memo)+'"></div>';modal(a?'编辑车位':'添加车位',f,function(){var o={id:a?a.id:uid(),name:el('sName').value.trim()||'未命名车位',type:el('sType').value,last:el('sLast').value,memo:el('sMemo').value};if(a)seats=seats.map(function(x){return x.id===a.id?o:x});else seats.push(o);persist();renderSeats()})}
