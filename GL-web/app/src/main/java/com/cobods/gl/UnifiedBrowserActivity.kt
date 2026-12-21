@@ -136,6 +136,8 @@ class UnifiedBrowserActivity : Activity() {
                 "menu" -> for (y in listOf(6f, 12f, 18f)) canvas.drawLine(4f, y, 20f, y, paint)
                 "shield" -> { canvas.drawRoundRect(RectF(4f, 3f, 20f, 21f), 5f, 5f, paint); canvas.drawLine(8f, 12f, 11f, 15f, paint); canvas.drawLine(11f, 15f, 16f, 9f, paint) }
                 "refresh" -> { canvas.drawArc(RectF(4f, 4f, 20f, 20f), 35f, 285f, false, paint); canvas.drawLine(17f, 3.5f, 20f, 8f, paint); canvas.drawLine(20f, 8f, 15f, 8f, paint) }
+                "shield" -> { canvas.drawRoundRect(RectF(4f, 3f, 20f, 21f), 5f, 5f, paint); canvas.drawLine(8f, 12f, 11f, 15f, paint); canvas.drawLine(11f, 15f, 16f, 9f, paint) }
+                "refresh" -> { canvas.drawArc(RectF(4f, 4f, 20f, 20f), 35f, 285f, false, paint); canvas.drawLine(17f, 3.5f, 20f, 8f, paint); canvas.drawLine(20f, 8f, 15f, 8f, paint) }
                 "close" -> { canvas.drawLine(6f, 6f, 18f, 18f, paint); canvas.drawLine(18f, 6f, 6f, 18f, paint) }
                 "add" -> { canvas.drawLine(12f, 4f, 12f, 20f, paint); canvas.drawLine(4f, 12f, 20f, 12f, paint) }
             }
@@ -180,7 +182,8 @@ class UnifiedBrowserActivity : Activity() {
         tabBar.addView(divider, LinearLayout.LayoutParams(dp(1), dp(28)))
         val addTab = icon("add", 22) { addTab() }
         tabBar.addView(addTab, LinearLayout.LayoutParams(dp(42), dp(40)))
-        root.addView(tabBar, LinearLayout.LayoutParams(-1, dp(52)))
+        tabBar.visibility = View.GONE
+        root.addView(tabBar, LinearLayout.LayoutParams(-1, dp(0)))
 
         contentFrame = FrameLayout(this).apply { setBackgroundColor(blue) }
         browserView = GeckoView(this)
