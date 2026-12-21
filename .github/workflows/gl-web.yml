@@ -1,4 +1,4 @@
-name: GL-web 4.9.2 APK
+name: GL-web 4.9.3 APK
 on:
   push:
     branches: [main, feature/geckoview-unified-browser]
@@ -7,7 +7,7 @@ on:
       - '.github/workflows/gl-web.yml'
   workflow_dispatch:
 concurrency:
-  group: gl-web-4.9.2-${{ github.ref }}
+  group: gl-web-4.9.3-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout GL-web 4.9.2
+      - name: Checkout GL-web 4.9.3
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
@@ -84,8 +84,8 @@ jobs:
           exit "$result"
       - name: Rename and verify APK
         run: |
-          cp GL-web/app/build/outputs/apk/debug/app-debug.apk GL-web-4.9.2-coexist.apk
-          test -s GL-web-4.9.2-coexist.apk
+          cp GL-web/app/build/outputs/apk/debug/app-debug.apk GL-web-4.9.3-coexist.apk
+          test -s GL-web-4.9.3-coexist.apk
           ls -lh GL-web-4.9.1-coexist.apk
           sha256sum GL-web-4.9.1-coexist.apk
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
