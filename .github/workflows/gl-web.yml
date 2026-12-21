@@ -1,4 +1,4 @@
-name: GL-web 4.9.3 APK
+name: GL-web 4.9.4 APK
 on:
   push:
     branches: [main, feature/geckoview-unified-browser]
@@ -7,7 +7,7 @@ on:
       - '.github/workflows/gl-web.yml'
   workflow_dispatch:
 concurrency:
-  group: gl-web-4.9.3-${{ github.ref }}
+  group: gl-web-4.9.4-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout GL-web 4.9.3
+      - name: Checkout GL-web 4.9.4
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
@@ -84,17 +84,17 @@ jobs:
           exit "$result"
       - name: Rename and verify APK
         run: |
-          cp GL-web/app/build/outputs/apk/debug/app-debug.apk GL-web-4.9.3-coexist.apk
-          test -s GL-web-4.9.3-coexist.apk
-          ls -lh GL-web-4.9.3-coexist.apk
-          sha256sum GL-web-4.9.3-coexist.apk
+          cp GL-web/app/build/outputs/apk/debug/app-debug.apk GL-web-4.9.4-coexist.apk
+          test -s GL-web-4.9.4-coexist.apk
+          ls -lh GL-web-4.9.4-coexist.apk
+          sha256sum GL-web-4.9.4-coexist.apk
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
           test -n "$APKSIGNER"
-          "$APKSIGNER" verify --print-certs GL-web-4.9.3-coexist.apk
+          "$APKSIGNER" verify --print-certs GL-web-4.9.4-coexist.apk
       - name: Upload GL-web APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GL-web-4.9.3-coexist
-          path: GL-web-4.9.3-coexist.apk
+          name: GL-web-4.9.4-coexist
+          path: GL-web-4.9.4-coexist.apk
           if-no-files-found: error
           retention-days: 30
