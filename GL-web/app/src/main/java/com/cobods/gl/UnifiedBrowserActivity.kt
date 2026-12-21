@@ -134,6 +134,8 @@ class UnifiedBrowserActivity : Activity() {
                     canvas.drawRoundRect(RectF(7f, 3f, 21f, 17f), 2.5f, 2.5f, paint)
                 }
                 "menu" -> for (y in listOf(6f, 12f, 18f)) canvas.drawLine(4f, y, 20f, y, paint)
+                "shield" -> { canvas.drawRoundRect(RectF(4f, 3f, 20f, 21f), 5f, 5f, paint); canvas.drawLine(8f, 12f, 11f, 15f, paint); canvas.drawLine(11f, 15f, 16f, 9f, paint) }
+                "refresh" -> { canvas.drawArc(RectF(4f, 4f, 20f, 20f), 35f, 285f, false, paint); canvas.drawLine(17f, 3.5f, 20f, 8f, paint); canvas.drawLine(20f, 8f, 15f, 8f, paint) }
                 "close" -> { canvas.drawLine(6f, 6f, 18f, 18f, paint); canvas.drawLine(18f, 6f, 6f, 18f, paint) }
                 "add" -> { canvas.drawLine(12f, 4f, 12f, 20f, paint); canvas.drawLine(4f, 12f, 20f, 12f, paint) }
             }
@@ -190,11 +192,11 @@ class UnifiedBrowserActivity : Activity() {
         // Compact minimalist toolbar: narrow address field, home, tab count and menu.
         val bottom = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(10), dp(4), dp(10), dp(4)); setBackgroundColor(Color.WHITE) }
         val addressGroup = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(7), 0, dp(5), 0); background = rounded(0xFFF1F2F4.toInt(), 22) }
-        val shield = ToolbarIcon("home")
+        val shield = ToolbarIcon("shield")
         addressGroup.addView(shield, LinearLayout.LayoutParams(dp(22), dp(34)))
         address = EditText(this).apply { hint = "搜索或输入网址"; textSize = 11f; setSingleLine(true); setTextColor(Color.DKGRAY); setHintTextColor(0xFF9298A1.toInt()); setPadding(dp(4), 0, dp(2), 0); background = null; imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_GO; ellipsize = android.text.TextUtils.TruncateAt.MIDDLE }
         addressGroup.addView(address, LinearLayout.LayoutParams(0, dp(36), 1f))
-        val refresh = ToolbarIcon("close").apply { setOnClickListener { reload() } }
+        val refresh = ToolbarIcon("refresh").apply { setOnClickListener { reload() } }
         addressGroup.addView(refresh, LinearLayout.LayoutParams(dp(24), dp(34)))
         bottom.addView(addressGroup, LinearLayout.LayoutParams(0, dp(36), 0.34f))
         val home = ToolbarIcon("home").apply { setOnClickListener { showHome() } }
