@@ -223,7 +223,7 @@ class UnifiedBrowserActivity : Activity() {
         bottom.addView(tabCount, LinearLayout.LayoutParams(0, dp(30), 0.186f))
         val menu = ToolbarIcon("menu")
         menu.setOnClickListener { showBrowserMenu(menu) }
-        bottom.addView(menu, LinearLayout.LayoutParams(0, dp(36), 0.16f))
+        bottom.addView(menu, LinearLayout.LayoutParams(0, dp(36), 0.188f))
         root.addView(bottom, LinearLayout.LayoutParams(-1, dp(44)))
 
         setContentView(root)
