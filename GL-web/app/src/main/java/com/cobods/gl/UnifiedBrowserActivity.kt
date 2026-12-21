@@ -5,12 +5,19 @@ import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -19,6 +26,10 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.MultiFormatReader
+import com.google.zxing.RGBLuminanceSource
+import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.integration.android.IntentIntegrator
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
@@ -38,6 +49,8 @@ class UnifiedBrowserActivity : Activity() {
     private val tabs = mutableListOf(BrowserTab())
     private var activeTab = 0
     private val blue = Color.rgb(43, 121, 199)
+    private val iconColor = Color.WHITE
+    private val imagePickerRequest = 9101
     private val white = Color.WHITE
     private val homeShortcuts = listOf(
         Shortcut("G", "Google", "https://www.google.com/"),
@@ -82,6 +95,59 @@ class UnifiedBrowserActivity : Activity() {
             includeFontPadding = false
         }
 
+    /** Minimal rounded-line toolbar glyphs; avoids platform-dependent text symbols. */
+    private inner class ToolbarIcon(private val glyph: String) : View(this) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = iconColor
+            style = Paint.Style.STROKE
+            strokeWidth = dp(1.8).toFloat()
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val side = minOf(width, height).toFloat()
+            val save = canvas.save()
+            canvas.translate((width - side) / 2f, (height - side) / 2f)
+            canvas.scale(side / 24f, side / 24f)
+            when (glyph) {
+                "search" -> {
+                    canvas.drawCircle(10.5f, 10.5f, 6.2f, paint)
+                    canvas.drawLine(15.2f, 15.2f, 21f, 21f, paint)
+                }
+                "scan" -> {
+                    canvas.drawLine(4f, 9f, 4f, 4f, paint); canvas.drawLine(4f, 4f, 9f, 4f, paint)
+                    canvas.drawLine(15f, 4f, 20f, 4f, paint); canvas.drawLine(20f, 4f, 20f, 9f, paint)
+                    canvas.drawLine(4f, 15f, 4f, 20f, paint); canvas.drawLine(4f, 20f, 9f, 20f, paint)
+                    canvas.drawLine(15f, 20f, 20f, 20f, paint); canvas.drawLine(20f, 15f, 20f, 20f, paint)
+                    canvas.drawRect(9f, 9f, 15f, 15f, paint)
+                    canvas.drawCircle(12f, 12f, 1f, paint)
+                }
+                "home" -> {
+                    val p = Path().apply { moveTo(3f, 11f); lineTo(12f, 3.5f); lineTo(21f, 11f); lineTo(19f, 11f); lineTo(19f, 20f); lineTo(5f, 20f); lineTo(5f, 11f); close() }
+                    canvas.drawPath(p, paint); canvas.drawRoundRect(RectF(10f, 13f, 14f, 20f), 1f, 1f, paint)
+                }
+                "tabs" -> {
+                    canvas.drawRoundRect(RectF(3f, 5f, 17f, 19f), 2.5f, 2.5f, paint)
+                    canvas.drawRoundRect(RectF(7f, 3f, 21f, 17f), 2.5f, 2.5f, paint)
+                }
+                "menu" -> for (y in listOf(6f, 12f, 18f)) canvas.drawLine(4f, y, 20f, y, paint)
+                "close" -> { canvas.drawLine(6f, 6f, 18f, 18f, paint); canvas.drawLine(18f, 6f, 6f, 18f, paint) }
+                "add" -> { canvas.drawLine(12f, 4f, 12f, 20f, paint); canvas.drawLine(4f, 12f, 20f, 12f, paint) }
+            }
+            canvas.restoreToCount(save)
+        }
+    }
+
+    private fun icon(glyph: String, size: Int, onClick: (() -> Unit)? = null): View =
+        ToolbarIcon(glyph).apply {
+            if (onClick != null) setOnClickListener { onClick() }
+            isClickable = onClick != null
+            isFocusable = onClick != null
+            contentDescription = glyph
+            layoutParams = LinearLayout.LayoutParams(dp(size), dp(size))
+        }
+
     private fun buildUi() {
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = (
@@ -104,14 +170,12 @@ class UnifiedBrowserActivity : Activity() {
         tabTitle = label("◎   主页", 13f)
         tabTitle.gravity = Gravity.CENTER_VERTICAL
         tabBar.addView(tabTitle, LinearLayout.LayoutParams(0, dp(42), 1f))
-        val closeTab = label("×", 31f)
-        closeTab.setOnClickListener { closeCurrentTab() }
-        tabBar.addView(closeTab, LinearLayout.LayoutParams(dp(48), dp(42)))
+        val closeTab = icon("close", 22) { closeCurrentTab() }
+        tabBar.addView(closeTab, LinearLayout.LayoutParams(dp(40), dp(40)))
         val divider = View(this).apply { setBackgroundColor(0x557FFFFFFF.toInt()) }
-        tabBar.addView(divider, LinearLayout.LayoutParams(dp(1), dp(34)))
-        val addTab = label("+", 34f)
-        addTab.setOnClickListener { addTab() }
-        tabBar.addView(addTab, LinearLayout.LayoutParams(dp(56), dp(42)))
+        tabBar.addView(divider, LinearLayout.LayoutParams(dp(1), dp(28)))
+        val addTab = icon("add", 22) { addTab() }
+        tabBar.addView(addTab, LinearLayout.LayoutParams(dp(42), dp(40)))
         root.addView(tabBar, LinearLayout.LayoutParams(-1, dp(52)))
 
         contentFrame = FrameLayout(this).apply { setBackgroundColor(blue) }
@@ -134,11 +198,11 @@ class UnifiedBrowserActivity : Activity() {
             setPadding(dp(8), 0, dp(5), 0)
             background = rounded(0xFF2873B9.toInt(), 28)
         }
-        val searchIcon = label("⌕", 29f)
-        addressGroup.addView(searchIcon, LinearLayout.LayoutParams(dp(30), dp(38)))
+        val searchIcon = ToolbarIcon("search")
+        addressGroup.addView(searchIcon, LinearLayout.LayoutParams(dp(24), dp(34)))
         address = EditText(this).apply {
             hint = "搜索或输入网址"
-            textSize = 12f
+            textSize = 11f
             setSingleLine(true)
             setTextColor(white)
             setHintTextColor(0xFFD9E9F8.toInt())
@@ -147,21 +211,20 @@ class UnifiedBrowserActivity : Activity() {
             imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_GO
         }
         addressGroup.addView(address, LinearLayout.LayoutParams(0, dp(38), 1f))
-        val scan = label("▣", 22f)
+        val scan = ToolbarIcon("scan")
         scan.setOnClickListener { launchScanner() }
-        addressGroup.addView(scan, LinearLayout.LayoutParams(dp(32), dp(38)))
-        bottom.addView(addressGroup, LinearLayout.LayoutParams(0, dp(42), 0.62f))
-        val home = label("⌂", 32f)
+        addressGroup.addView(scan, LinearLayout.LayoutParams(dp(26), dp(34)))
+        bottom.addView(addressGroup, LinearLayout.LayoutParams(0, dp(36), 0.48f))
+        val home = ToolbarIcon("home")
         home.setOnClickListener { showHome() }
-        bottom.addView(home, LinearLayout.LayoutParams(0, dp(42), 0.13f))
-        tabCount = label("1", 17f)
-        tabCount.background = rounded(0x332FFFFFFF.toInt(), 7)
+        bottom.addView(home, LinearLayout.LayoutParams(0, dp(36), 0.16f))
+        tabCount = ToolbarIcon("tabs")
         tabCount.setOnClickListener { showTabPicker() }
-        bottom.addView(tabCount, LinearLayout.LayoutParams(0, dp(30), 0.12f))
-        val menu = label("☰", 27f)
+        bottom.addView(tabCount, LinearLayout.LayoutParams(0, dp(30), 0.16f))
+        val menu = ToolbarIcon("menu")
         menu.setOnClickListener { showBrowserMenu(menu) }
-        bottom.addView(menu, LinearLayout.LayoutParams(0, dp(50), 0.14f))
-        root.addView(bottom, LinearLayout.LayoutParams(-1, dp(50)))
+        bottom.addView(menu, LinearLayout.LayoutParams(0, dp(36), 0.16f))
+        root.addView(bottom, LinearLayout.LayoutParams(-1, dp(44)))
 
         setContentView(root)
         address.setOnEditorActionListener { _, _, _ -> submitAddress(); true }
@@ -300,31 +363,76 @@ class UnifiedBrowserActivity : Activity() {
     private fun reload() { try { session.reload() } catch (_: Exception) { } }
 
     private fun launchScanner() {
+        AlertDialog.Builder(this).setTitle("二维码识别")
+            .setItems(arrayOf("打开相机扫码", "从本地图片识别")) { _, which ->
+                if (which == 0) launchCameraScanner() else launchImagePicker()
+            }.show()
+    }
+
+    private fun launchCameraScanner() {
         try {
             IntentIntegrator(this).setDesiredBarcodeFormats(IntentIntegrator.QR_CODE)
                 .setPrompt("扫描二维码").setBeepEnabled(false).setOrientationLocked(true).initiateScan()
         } catch (_: Exception) { toast("扫码启动失败") }
     }
 
+    private fun launchImagePicker() {
+        try {
+            val pick = Intent(Intent.ACTION_GET_CONTENT).apply {
+                type = "image/*"
+                addCategory(Intent.CATEGORY_OPENABLE)
+            }
+            startActivityForResult(Intent.createChooser(pick, "选择包含二维码的图片"), imagePickerRequest)
+        } catch (_: Exception) { toast("无法打开本地图片") }
+    }
+
+    private fun decodeQrFromImage(uri: android.net.Uri) {
+        try {
+            val bitmap = contentResolver.openInputStream(uri)?.use { stream ->
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+                val maxSide = maxOf(bounds.outWidth, bounds.outHeight)
+                val sample = if (maxSide > 2048) (maxSide / 2048).coerceAtLeast(1) else 1
+                BitmapFactory.decodeStream(stream, null, BitmapFactory.Options().apply { inSampleSize = sample })
+            } ?: throw IllegalStateException("无法读取图片")
+            val pixels = IntArray(bitmap.width * bitmap.height)
+            bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+            val source = RGBLuminanceSource(bitmap.width, bitmap.height, pixels)
+            val result = try {
+                MultiFormatReader().decode(BinaryBitmap(HybridBinarizer(source))).text
+            } finally { bitmap.recycle() }
+            handleQrContents(result)
+        } catch (_: Exception) {
+            toast("图片中未识别到清晰的二维码")
+        }
+    }
+
+    private fun handleQrContents(raw: String) {
+        val contents = raw.trim()
+        if (contents.isBlank()) return
+        val url = normalizeInput(contents)
+        if (url != null && (contents.startsWith("http", true) || (!contents.contains(" ") && contents.contains(".")))) {
+            navigate(url)
+        } else {
+            AlertDialog.Builder(this).setTitle("扫码结果").setMessage(contents)
+                .setNegativeButton("关闭", null)
+                .setPositiveButton("复制") { _, _ ->
+                    val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("二维码内容", contents))
+                    toast("已复制")
+                }.show()
+        }
+    }
+
     @Deprecated("Deprecated in Android")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == imagePickerRequest) {
+            if (resultCode == RESULT_OK && data?.data != null) decodeQrFromImage(data.data!!)
+            return
+        }
         val result = IntentIntegrator.parseActivityResult(requestCode, resultCode, data)
         if (result != null) {
-            val contents = result.contents?.trim().orEmpty()
-            if (contents.isNotBlank()) {
-                val url = normalizeInput(contents)
-                if (url != null && (contents.startsWith("http", true) || (!contents.contains(" ") && contents.contains(".")))) {
-                    navigate(url)
-                } else {
-                    AlertDialog.Builder(this).setTitle("扫码结果").setMessage(contents)
-                        .setNegativeButton("关闭", null)
-                        .setPositiveButton("复制") { _, _ ->
-                            val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("二维码内容", contents))
-                            toast("已复制")
-                        }.show()
-                }
-            }
+            result.contents?.let { handleQrContents(it) }
         } else super.onActivityResult(requestCode, resultCode, data)
     }
 
