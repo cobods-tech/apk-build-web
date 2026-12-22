@@ -1,4 +1,4 @@
-# GL-web 4.9.1
+# GL-web 4.9.9
 
 GL-web is the separately named web edition of the GL project, maintained independently from the original GL Android repository.
 
@@ -10,19 +10,19 @@ GL-web is the separately named web edition of the GL project, maintained indepen
 - Independent GitHub Actions build workflow.
 
 ## Build
-Run **GL-web 4.9.1 APK** on `main`, or locally:
+Run **GL-web 4.9.9 APK** on `main`, or locally:
 
 ```bash
 gradle -p GL-web :app:assembleDebug --no-daemon
 ```
 
-Artifact: `GL-web-4.9.1-coexist.apk`.
+Artifact: `GL-web-4.9.9-coexist.apk`.
 
 ## App identity
 - Display name: GL-web
 - Application ID: `com.cobods.glweb` (intentionally distinct from the original GL app)
-- Version: `4.9.1`
-- Version code: `10410`
+- Version: `4.9.9`
+- Version code: `10490`
 - Kotlin namespace remains `com.cobods.gl`.
 
 ## Update installation and signing
