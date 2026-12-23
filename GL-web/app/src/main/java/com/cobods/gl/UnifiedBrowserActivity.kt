@@ -1290,6 +1290,7 @@ class UnifiedBrowserActivity : Activity() {
         MenuEntry("有图模式", "image", { !store.noImages }) { toggleImages() },
         MenuEntry("资源嗅探", "sniffer") { showSnifferResources() },
         MenuEntry("学习插件", "learn") { showLearningPlugin() },
+        MenuEntry("隔离 Demo", "shield") { startActivity(Intent(this, SessionIsolationDemoActivity::class.java)) },
         MenuEntry("网络日志", "log") { showNetworkLogs() }
     )
 
