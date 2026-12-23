@@ -97,6 +97,8 @@ class UnifiedBrowserActivity : Activity() {
     )
 
     private lateinit var store: BrowserStore
+    private lateinit var learningPlugin: BrowserLearningPlugin
+    private var learningRecording = false
     private lateinit var rootFrame: FrameLayout
     private lateinit var mainColumn: LinearLayout
     private lateinit var contentFrame: FrameLayout
@@ -164,6 +166,7 @@ class UnifiedBrowserActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = BrowserStore(this)
+        learningPlugin = BrowserLearningPlugin(this)
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
@@ -773,6 +776,7 @@ class UnifiedBrowserActivity : Activity() {
             ) {
                 if (url.isNullOrBlank() || url == "about:blank") return
                 tab.url = url
+                if (learningRecording && session === activeTab().session) learningPlugin.record("navigate", url)
                 if (tab.title.isBlank() || tab.title == "新标签页" || tab.title == "主页") tab.title = hostLabel(url)
                 if (url.startsWith("http", true) && !store.incognito) store.addHistory(tab.title, url)
                 requestFavicon(tab)
@@ -1285,9 +1289,91 @@ class UnifiedBrowserActivity : Activity() {
         MenuEntry("全屏", "fullscreen") { enterContentFullscreen() },
         MenuEntry("有图模式", "image", { !store.noImages }) { toggleImages() },
         MenuEntry("资源嗅探", "sniffer") { showSnifferResources() },
-        MenuEntry("浏览器标识", "ua") { showUserAgentDialog() },
+        MenuEntry("学习插件", "learn") { showLearningPlugin() },
         MenuEntry("网络日志", "log") { showNetworkLogs() }
     )
+
+    private fun showLearningPlugin() {
+        val currentUrl = activeTab().url
+        if (learningRecording) {
+            AlertDialog.Builder(this)
+                .setTitle("正在学习")
+                .setMessage("正在记录当前网站的页面跳转。请手动操作网站；账号、密码、Cookie 和表单内容不会被保存。")
+                .setNegativeButton("取消学习") { _, _ ->
+                    learningPlugin.cancelLearning()
+                    learningRecording = false
+                    toast("已取消本次学习")
+                }
+                .setPositiveButton("结束并保存") { _, _ ->
+                    val saved = learningPlugin.stopLearning()
+                    learningRecording = false
+                    toast(if (saved == null) "没有记录到页面跳转" else "已保存：${saved.name}（${saved.steps.size} 步）")
+                }
+                .show()
+            return
+        }
+        val workflows = learningPlugin.workflows()
+        val labels = workflows.map { "${it.name}  ·  ${it.origin}  ·  ${it.steps.size}步" }.toTypedArray()
+        val actions = arrayOf("开始学习当前网站", "查看已学习流程")
+        AlertDialog.Builder(this)
+            .setTitle("学习插件")
+            .setMessage("手动操作一次网站，插件会按网站分别保存页面跳转路径。当前版本记录页面导航，不记录密码或自动点击表单。")
+            .setItems(actions) { _, which ->
+                if (which == 0) {
+                    if (!currentUrl.startsWith("http")) {
+                        toast("请先打开要学习的机场网站")
+                        return@setItems
+                    }
+                    val input = EditText(this).apply {
+                        hint = "例如：机场流量查询"
+                        setSingleLine(true)
+                        setText(hostLabel(currentUrl))
+                        setSelection(text.length)
+                    }
+                    AlertDialog.Builder(this)
+                        .setTitle("给学习流程命名")
+                        .setView(input)
+                        .setNegativeButton("取消", null)
+                        .setPositiveButton("开始记录") { _, _ ->
+                            val id = learningPlugin.startLearning(input.text.toString(), currentUrl)
+                            learningRecording = id.isNotBlank()
+                            toast(if (learningRecording) "开始学习，请手动操作网站" else "无法开始学习")
+                        }.show()
+                } else {
+                    val latest = learningPlugin.workflows()
+                    if (latest.isEmpty()) {
+                        toast("还没有已学习的流程")
+                    } else {
+                        AlertDialog.Builder(this)
+                            .setTitle("已学习流程")
+                            .setItems(latest.map { "${it.name}  ·  ${it.origin}  ·  ${it.steps.size}步" }.toTypedArray()) { _, index ->
+                                val workflow = latest[index]
+                                AlertDialog.Builder(this)
+                                    .setTitle(workflow.name)
+                                    .setMessage("网站：${workflow.origin}\n记录步骤：${workflow.steps.size}\n\n当前版本可按记录顺序重新打开页面；网站内部按钮和登录提交仍需手动操作。")
+                                    .setNegativeButton("删除") { _, _ ->
+                                        learningPlugin.deleteWorkflow(workflow.id)
+                                        toast("已删除学习流程")
+                                    }
+                                    .setNeutralButton("关闭", null)
+                                    .setPositiveButton("重放页面路径") { _, _ ->
+                                        if (workflow.steps.isNotEmpty()) {
+                                            var index = 0
+                                            val replay = object : Runnable {
+                                                override fun run() {
+                                                    if (index >= workflow.steps.size || isFinishing) return
+                                                    navigateTo(workflow.steps[index++].url)
+                                                    if (index < workflow.steps.size) handler.postDelayed(this, 2500L)
+                                                }
+                                            }
+                                            handler.post(replay)
+                                        }
+                                    }.show()
+                            }.show()
+                    }
+                }
+            }.show()
+    }
 
     private fun showListSheet(
         title: String,
